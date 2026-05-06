@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia: Setup MCP Claude + Periskope para WhatsApp Outbound</title>
+<style>
+:root {
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --green-light: #dcfce7;
+  --orange: #f59e0b;
+  --orange-light: #fef3c7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text-soft: #64748b;
+  --code-bg: #1e293b;
+  --code-text: #e2e8f0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  padding: 0;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+
+/* Header */
+header {
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+  color: white;
+  padding: 60px 24px;
+  text-align: center;
+  margin-bottom: 0;
+}
+header h1 { font-size: 2.4rem; margin-bottom: 12px; font-weight: 700; }
+header p { font-size: 1.1rem; opacity: 0.95; max-width: 700px; margin: 0 auto; }
+.header-meta {
+  display: inline-flex;
+  gap: 24px;
+  margin-top: 24px;
+  background: rgba(255,255,255,0.15);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.header-meta span { display: flex; align-items: center; gap: 6px; }
+
+/* Sections */
+section {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+section h2 {
+  font-size: 1.6rem;
+  margin-bottom: 8px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+section h2 .badge {
+  background: var(--green);
+  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 700;
+}
+section .subtitle { color: var(--text-soft); margin-bottom: 24px; }
+section h3 { font-size: 1.15rem; margin: 24px 0 12px; color: var(--text); }
+section p { margin-bottom: 12px; }
+section ul, section ol { margin: 12px 0 16px 24px; }
+section li { margin-bottom: 8px; }
+
+/* TOC */
+.toc {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin: -32px auto 24px;
+  max-width: 960px;
+  position: relative;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.toc h3 { font-size: 1rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+.toc a:hover { background: var(--green-light); color: var(--green-dark); }
+.toc a .num {
+  background: var(--green);
+  color: white;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Code block */
+pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 16px 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+  font-size: 0.88rem;
+  margin: 12px 0;
+  position: relative;
+}
+pre .comment { color: #64748b; }
+code.inline {
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'SF Mono', Monaco, monospace;
+  font-size: 0.88em;
+  color: #be123c;
+}
+
+/* Callouts */
+.callout {
+  border-left: 4px solid;
+  padding: 16px 20px;
+  border-radius: 0 8px 8px 0;
+  margin: 16px 0;
+}
+.callout-info { background: #f0f9ff; border-color: #0284c7; }
+.callout-warn { background: var(--orange-light); border-color: var(--orange); }
+.callout-error { background: var(--red-light); border-color: var(--red); }
+.callout-success { background: var(--green-light); border-color: var(--green); }
+.callout-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+
+/* Mockup screens (recriados em CSS) */
+.mockup {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 16px 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.mockup-header {
+  background: #f1f5f9;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mockup-dots { display: flex; gap: 6px; }
+.mockup-dots span { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+.mockup-dots span:nth-child(1) { background: #ef4444; }
+.mockup-dots span:nth-child(2) { background: #f59e0b; }
+.mockup-dots span:nth-child(3) { background: #22c55e; }
+.mockup-body { padding: 24px; }
+.periskope-mock { background: white; }
+.periskope-mock .nav-title {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}
+.periskope-mock h4 { font-size: 1.3rem; margin-bottom: 4px; }
+.periskope-mock .description { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 16px; }
+.periskope-mock .green-btn {
+  display: inline-block;
+  background: var(--green);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+.api-keys-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.85rem;
+}
+.api-keys-table th, .api-keys-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-top: 1px solid var(--border);
+}
+.api-keys-table th { color: var(--text-soft); font-weight: 500; }
+.api-keys-table tr.selected { background: var(--green-light); }
+.api-keys-table .radio {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.api-keys-table .radio.checked {
+  border-color: var(--green);
+  background: radial-gradient(circle, var(--green) 40%, white 50%);
+}
+
+.phone-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.phone-info { display: flex; align-items: center; gap: 12px; }
+.phone-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+}
+.status-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-conectado { background: var(--green-light); color: var(--green-dark); }
+.status-conectado::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.status-reiniciar { background: var(--red-light); color: #b91c1c; cursor: pointer; }
+.status-reiniciar::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+/* Step list */
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 48px;
+  margin-bottom: 20px;
+}
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.steps li b { color: var(--text); display: block; margin-bottom: 4px; font-size: 1.05rem; }
+
+/* Comparison table */
+.comparison {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 0.92rem;
+}
+.comparison th, .comparison td {
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+}
+.comparison th { background: #f8fafc; font-weight: 600; }
+.comparison .yes { color: var(--green-dark); font-weight: 600; }
+.comparison .no { color: #b91c1c; font-weight: 600; }
+
+/* Tag */
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  margin-right: 4px;
+}
+.tag-green { background: var(--green-light); color: var(--green-dark); }
+.tag-orange { background: var(--orange-light); color: #92400e; }
+.tag-red { background: var(--red-light); color: #b91c1c; }
+
+footer {
+  text-align: center;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  padding: 24px;
+}
+.divider { height: 1px; background: var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📲 Setup MCP Claude + Periskope</h1>
+  <p>Guia passo a passo para configurar disparos WhatsApp automatizados via Claude (com seu próprio número), validar a integração em pequena escala e evitar bloqueio anti-spam.</p>
+  <div class="header-meta">
+    <span>⏱️ ~20 min</span>
+    <span>👥 Para BizDevs / AEs</span>
+    <span>🛠️ Cloud Humans</span>
+  </div>
+</header>
+
+<div class="toc">
+  <h3>Conteúdo</h3>
+  <div class="toc-grid">
+    <a href="#prereq"><span class="num">0</span>Pré-requisitos</a>
+    <a href="#parte-a"><span class="num">A</span>Criar API Key Periskope</a>
+    <a href="#parte-b"><span class="num">B</span>Configurar Claude Desktop</a>
+    <a href="#parte-c"><span class="num">C</span>Validar em pequena escala</a>
+    <a href="#parte-d"><span class="num">D</span>Boas práticas anti-spam</a>
+    <a href="#parte-e"><span class="num">E</span>Troubleshooting</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Pré-requisitos -->
+<section id="prereq">
+  <h2><span class="badge">0</span> Pré-requisitos</h2>
+  <p class="subtitle">Antes de começar, valide se você tem tudo isto:</p>
+  <ul>
+    <li>✅ <b>Conta no Periskope</b> da Cloud Humans (acesso via <code class="inline">console.periskope.app</code>)</li>
+    <li>✅ <b>Seu número de WhatsApp já conectado ao Periskope</b> — peça pro admin (Bruno Cecatto / Maitê) adicionar seu número se ainda não estiver na lista de Telefones</li>
+    <li>✅ <b>Claude Desktop</b> instalado (ou Cowork / Claude Code) — <a href="https://claude.ai/download">claude.ai/download</a></li>
+    <li>✅ <b>Node.js</b> instalado no Mac (vamos rodar <code class="inline">npm install</code>) — se não tiver: <a href="https://nodejs.org/">nodejs.org</a></li>
+  </ul>
+  <div class="callout callout-warn">
+    <div class="callout-title">⚠️ Importante: cada pessoa = um número próprio</div>
+    Cada BizDev/AE precisa usar <b>seu próprio número de WhatsApp</b>, não compartilhar. Por dois motivos:
+    <ul style="margin-top: 8px;">
+      <li>O WhatsApp tem limites por número — usar 1 número pra time inteiro queima rápido</li>
+      <li>O destinatário responde no número do BizDev → conversa fica com a pessoa certa</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Parte A -->
+<section id="parte-a">
+  <h2><span class="badge">A</span> Criar API Key no Periskope</h2>
+  <p class="subtitle">Criar uma chave de API vinculada ao seu telefone. Cada pessoa cria a sua.</p>
+
+  <ol class="steps">
+    <li>
+      <b>Acesse o Periskope Console</b>
+      Vá em <code class="inline">console.periskope.app</code> e faça login.
+    </li>
+    <li>
+      <b>Navegue até MCP</b>
+      No menu lateral esquerdo: <b>Configurações</b> (engrenagem) → role até <b>Integrações</b> → clique em <b>MCP</b>.
+      <br>URL direta: <code class="inline">console.periskope.app/settings/integrations/mcp</code>
+    </li>
+    <li>
+      <b>Clique em "Criar nova chave de API"</b>
+      Botão verde no canto superior direito da tela MCP.
+      <div class="mockup">
+        <div class="mockup-header">
+          <div class="mockup-dots"><span></span><span></span><span></span></div>
+          <span>console.periskope.app/settings/integrations/mcp</span>
+        </div>
+        <div class="mockup-body periskope-mock">
+          <div class="nav-title">configurações &gt; integrações &gt; mcp</div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h4>MCP</h4>
+              <div class="description">Potencialize seu WhatsApp com ferramentas MCP</div>
+            </div>
+            <a class="green-btn" href="#">Criar nova chave de API</a>
+          </div>
+          <div style="margin-top: 24px;">
+            <h4 style="font-size: 1rem;">Passo 1: Selecione uma chave de API</h4>
+            <table class="api-keys-table">
+              <thead>
+                <tr><th>Nome</th><th>Telefones</th><th>Criado em</th></tr>
+              </thead>
+              <tbody>
+                <tr class="selected">
+                  <td><span class="radio checked"></span>Maitê</td>
+                  <td>+55 11 5194-8177</td>
+                  <td>30-Apr-2026</td>
+                </tr>
+                <tr>
+                  <td><span class="radio"></span>Teste Arthur</td>
+                  <td>+55 11 93618-9090</td>
+                  <td>28-Apr-2026</td>
+                </tr>
+                <tr>
+                  <td><span class="radio"></span>Manu</td>
+                  <td>+55 11 5194-8177 / +55 11 4863-1430</td>
+                  <td>06-Apr-2026</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li>
+      <b>Configure a chave</b>
+      No modal que abrir:
+      <ul>
+        <li><b>Nome:</b> Use seu nome (ex: <code class="inline">Bruno Cecatto</code>, <code class="inline">Maitê</code>, <code class="inline">Vinícius</code>)</li>
+        <li><b>Telefone:</b> Selecione seu número da lista. Se não estiver na lista, peça pro admin adicionar primeiro.</li>
+        <li><b>Permissões:</b> Mantenha o padrão (acesso de leitura + escrita aos chats do seu número)</li>
+      </ul>
+      Clique <b>Salvar</b>.
+    </li>
+    <li>
+      <b>Copie o JSON do Passo 3</b>
+      Role pra baixo na página MCP até <b>"Passo 3: Configure seu MCP"</b>.
+      Selecione a aba <b>MacOS</b> (ou Windows, conforme seu sistema).
+      Clique no ícone de copiar (📋) no canto direito do bloco de código.
+      <pre>{
+  "mcpServers": {
+    "periskope-mcp": {
+      "command": "npx",
+      "args": ["-y", "@periskope/whatsapp-mcp"],
+      "env": {
+        "PERISKOPE_API_KEY": "<span class="comment">// sua chave única</span>",
+        "PERISKOPE_PHONE_ID": "<span class="comment">// seu número</span>"
+      }
+    }
+  }
+}</pre>
+      <div class="callout callout-info">
+        <div class="callout-title">💡 O que esse JSON faz?</div>
+        Diz pro Claude Desktop como conectar com o Periskope. A <code class="inline">API_KEY</code> é tipo uma senha — não compartilha. O <code class="inline">PHONE_ID</code> é o seu número WhatsApp formatado (ex: <code class="inline">5511936189090@c.us</code>).
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- Parte B -->
+<section id="parte-b">
+  <h2><span class="badge">B</span> Configurar o Claude Desktop</h2>
+  <p class="subtitle">Adicionar a config MCP no arquivo do Claude pra que ele saiba como conectar no Periskope.</p>
+
+  <ol class="steps">
+    <li>
+      <b>Abra o terminal</b>
+      No Mac: <code class="inline">Cmd + Espaço</code> → digite "Terminal" → Enter.
+    </li>
+    <li>
+      <b>Instale o pacote MCP do Periskope</b>
+      Cole o comando abaixo (precisa rodar uma vez só, na primeira config):
+      <pre>npm install -g @periskope/whatsapp-mcp</pre>
+      <div class="callout callout-warn">
+        <div class="callout-title">⚠️ Erro: "permission denied"</div>
+        Se der erro, rode com <code class="inline">sudo</code>: <code class="inline">sudo npm install -g @periskope/whatsapp-mcp</code> (vai pedir sua senha do Mac).
+      </div>
+    </li>
+    <li>
+      <b>Edite o arquivo de configuração do Claude Desktop</b>
+      No terminal:
+      <pre>open ~/Library/Application\ Support/Claude/claude_desktop_config.json</pre>
+      Vai abrir no editor padrão. Se o arquivo não existir, crie:
+      <pre>mkdir -p ~/Library/Application\ Support/Claude
+touch ~/Library/Application\ Support/Claude/claude_desktop_config.json
+open ~/Library/Application\ Support/Claude/claude_desktop_config.json</pre>
+    </li>
+    <li>
+      <b>Cole o JSON copiado do Periskope</b>
+      Se o arquivo já tem outras configs MCP, <b>adicione apenas o bloco <code class="inline">"periskope-mcp"</code></b> dentro de <code class="inline">"mcpServers"</code>. Exemplo de arquivo final:
+      <pre>{
+  "mcpServers": {
+    "periskope-mcp": {
+      "command": "npx",
+      "args": ["-y", "@periskope/whatsapp-mcp"],
+      "env": {
+        "PERISKOPE_API_KEY": "eyJ......2IhhDc",
+        "PERISKOPE_PHONE_ID": "5511936189090@c.us"
+      }
+    }
+    <span class="comment">// outros MCPs (Airtable, Slack, etc) ficam aqui</span>
+  }
+}</pre>
+      Salve (<code class="inline">Cmd+S</code>) e feche.
+    </li>
+    <li>
+      <b>Reinicie o Claude Desktop</b>
+      Feche completamente o Claude (<code class="inline">Cmd+Q</code> — não basta minimizar) e reabra.
+      Quando abrir, na lateral inferior aparece o ícone de plugin/MCP. Clica nele e confirma que <code class="inline">periskope-mcp</code> aparece como conectado.
+    </li>
+  </ol>
+</section>
+
+<!-- Parte C -->
+<section id="parte-c">
+  <h2><span class="badge">C</span> Validação em pequena escala</h2>
+  <p class="subtitle">Antes de disparar pra leads reais, validar com 2-3 testes.</p>
+
+  <h3>Teste 1: Listar seus chats</h3>
+  <p>No Claude, mande:</p>
+  <pre><span class="comment">Voce consegue listar meus 3 chats mais recentes do Periskope?</span></pre>
+  <p><b>O que esperar:</b> Claude vai chamar <code class="inline">periskope_list_chats</code> e retornar 3 chats com chat_ids no formato <code class="inline">5511XXXXXXXXX@c.us</code>.</p>
+  <div class="callout callout-success">
+    <div class="callout-title">✅ Sucesso</div>
+    Se voltou a lista, a integração tá saudável.
+  </div>
+  <div class="callout callout-error">
+    <div class="callout-title">❌ Erro: UNAUTHORIZED</div>
+    Significa que sua API key tá errada ou seu phone server tá off. Vá pra <a href="#parte-e">Troubleshooting</a>.
+  </div>
+
+  <h3>Teste 2: Mandar mensagem pra você mesmo</h3>
+  <p>Pegue seu próprio celular e mande no Claude:</p>
+  <pre><span class="comment">Manda uma mensagem de teste no whatsapp do meu telefone pessoal:
+"TESTE PERISKOPE - <data e hora atual>"
+Numero: +55 11 9XXXX-XXXX</span></pre>
+  <p>Verifique no seu celular se a mensagem chegou em ~5 segundos.</p>
+
+  <h3>Teste 3: Verificar entrega via API</h3>
+  <p>Depois do envio, no Claude:</p>
+  <pre><span class="comment">Verifica se a ultima mensagem que voce mandou chegou (ack e delivered_count)</span></pre>
+  <p>Resultado esperado:</p>
+  <table class="comparison">
+    <thead>
+      <tr><th>Campo</th><th>Valor</th><th>Significa</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code class="inline">ack</code></td><td>3 ou 4</td><td>Entregue (✓✓) ou Lida (✓✓ azul)</td></tr>
+      <tr><td><code class="inline">delivery_info.delivered_count</code></td><td>1</td><td>Recipient device confirmed delivery</td></tr>
+    </tbody>
+  </table>
+  <div class="callout callout-warn">
+    <div class="callout-title">⚠️ ack=2 mas delivered_count=0?</div>
+    Significa que o servidor recebeu mas o destinatário NÃO recebeu — número provavelmente não tem WhatsApp registrado. Vide <a href="#parte-e">Troubleshooting</a>.
+  </div>
+
+  <h3>Teste 4: Disparo controlado de 3-5 leads</h3>
+  <p>Antes de partir pra um batch grande:</p>
+  <ol>
+    <li>Escolha 3-5 leads que VOCÊ saiba que têm WhatsApp ativo (colegas de trabalho, ou leads com quem já trocou mensagem antes)</li>
+    <li>Peça pro Claude disparar com a mensagem template</li>
+    <li>Confirme entrega de TODOS antes de subir o volume</li>
+  </ol>
+</section>
+
+<!-- Parte D -->
+<section id="parte-d">
+  <h2><span class="badge">D</span> Boas práticas anti-spam (lições reais)</h2>
+  <p class="subtitle">Aprendizado da operação real do Arthur (04-05/05/2026): 53 leads, 33 entregues, 1 warning de spam.</p>
+
+  <table class="comparison">
+    <thead>
+      <tr><th>Item</th><th>Limite seguro</th><th>O que aconteceu se ultrapassar</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Mensagens novas/dia</b></td>
+        <td><b>≤ 40-50</b> por número</td>
+        <td>WhatsApp pode pedir pra parar (aconteceu com o Arthur no 53º)</td>
+      </tr>
+      <tr>
+        <td><b>Intervalo entre leads</b></td>
+        <td><b>30-90 segundos</b></td>
+        <td>Pattern muito robótico = anti-spam triggou</td>
+      </tr>
+      <tr>
+        <td><b>Bolhas por lead</b></td>
+        <td><b>2-3 bolhas</b> em sequência rápida (3-6s)</td>
+        <td>1 bolha gigante: ninguém lê. 5+ bolhas: spam alert</td>
+      </tr>
+      <tr>
+        <td><b>Personalização</b></td>
+        <td><b>Cada msg deve ser única</b> (variar abertura, contexto, CTA)</td>
+        <td>Mensagens idênticas = sinal claro de bot pro algoritmo</td>
+      </tr>
+      <tr>
+        <td><b>Validação de número</b></td>
+        <td><b>Filtrar fora do BR</b> (US, Estônia) e fixed-line antes de disparar</td>
+        <td>~20% de "não entregue" no batch do Arthur foi número sem WA</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>O que fazer SE o WhatsApp pedir pra parar</h3>
+  <div class="callout callout-error">
+    <div class="callout-title">🛑 Stop imediato</div>
+    <ol>
+      <li>NÃO mande mais mensagens com esse número por <b>pelo menos 24-48h</b></li>
+      <li>Peça pra alguém que recebeu mensagem RESPONDER algo (mesmo um "ok" / "obrigado") — isso "desbloqueia" o número aos olhos do algoritmo</li>
+      <li>Volte gradualmente (10-15 mensagens/dia) por 3-4 dias antes de subir volume</li>
+    </ol>
+  </div>
+
+  <h3>Pacing recomendado</h3>
+  <ul>
+    <li><b>Batch ideal:</b> 25-40 leads por dia/por número</li>
+    <li><b>Janela:</b> evite finais de semana e horário de almoço (12-14h)</li>
+    <li><b>Spread:</b> divida em 2-3 levas de 10-15 leads ao longo do dia</li>
+    <li><b>Recovery time:</b> entre levas, intervalo de 1-2h</li>
+  </ul>
+</section>
+
+<!-- Parte E -->
+<section id="parte-e">
+  <h2><span class="badge">E</span> Troubleshooting</h2>
+  <p class="subtitle">Os erros mais comuns + como resolver.</p>
+
+  <h3>🔴 "phone server is switched off"</h3>
+  <p>O servidor do seu número no Periskope desligou (acontece sozinho às vezes ou após muita mensagem).</p>
+  <div class="mockup">
+    <div class="mockup-header">
+      <div class="mockup-dots"><span></span><span></span><span></span></div>
+      <span>console.periskope.app/settings/phones</span>
+    </div>
+    <div class="mockup-body">
+      <h4 style="margin-bottom: 4px;">Telefones</h4>
+      <div class="description" style="margin-bottom: 16px;">3 / 8 telefones conectados</div>
+      <div class="phone-row">
+        <div class="phone-info">
+          <div class="phone-avatar">B</div>
+          <div>
+            <div><b>+55 11 4863-1430</b></div>
+            <div style="color: var(--text-soft); font-size: 0.8rem;">Bruno Cecatto</div>
+          </div>
+        </div>
+        <span class="status-pill status-conectado">Conectado</span>
+      </div>
+      <div class="phone-row">
+        <div class="phone-info">
+          <div class="phone-avatar" style="background: linear-gradient(135deg, #3b82f6, #6366f1);">A</div>
+          <div>
+            <div><b>+55 11 93618-9090</b></div>
+            <div style="color: var(--text-soft); font-size: 0.8rem;">Arthur Monteiro · 1o numero</div>
+          </div>
+        </div>
+        <span class="status-pill status-reiniciar">Reiniciar →</span>
+      </div>
+    </div>
+  </div>
+  <p><b>Solução:</b></p>
+  <ol>
+    <li>Vá em <code class="inline">console.periskope.app/settings/phones</code></li>
+    <li>Encontre seu número (status vermelho "Reiniciar")</li>
+    <li>Clique em <b>"Reiniciar"</b> → modal abre com QR Code</li>
+    <li>No celular: WhatsApp → Configurações → <b>Aparelhos conectados</b> → <b>Conectar um aparelho</b> → escaneie o QR</li>
+    <li>Aguarde uns 30s → status volta pra verde "Conectado"</li>
+  </ol>
+
+  <div class="divider"></div>
+
+  <h3>🔴 ack=2 mas delivered_count=0</h3>
+  <p>O Periskope aceitou a mensagem mas o WhatsApp não entregou ao destinatário. <b>Causas mais comuns:</b></p>
+  <ul>
+    <li><b>Número não está registrado no WhatsApp</b> (mais comum — ~80% dos casos)</li>
+    <li>Número está bloqueado pelo destinatário</li>
+    <li>Número é fixed-line / formato incorreto (ex: faltando dígito 9 do mobile)</li>
+  </ul>
+  <p><b>Como confirmar:</b> abra o WhatsApp Web no seu celular, mande o número como mensagem pra você mesmo, clica nele. Se abrir um chat vazio (sem foto/status do contato), provavelmente não tem WA. Se aparecer "este contato não usa WhatsApp", confirmado que não tem.</p>
+
+  <div class="divider"></div>
+
+  <h3>🔴 ECONNREFUSED</h3>
+  <p>Conexão recusada com o servidor Periskope. <b>Causas:</b></p>
+  <ul>
+    <li>Internet caiu temporariamente</li>
+    <li>Periskope está com instabilidade</li>
+    <li>O phone server desligou (mesmo erro acima, mas pode aparecer assim)</li>
+  </ul>
+  <p><b>Solução:</b> espere 30s, tente de novo. Se persistir, restart o phone server.</p>
+
+  <div class="divider"></div>
+
+  <h3>🟡 "permission denied" no npm install</h3>
+  <p>Sistema bloqueou a instalação global. <b>Solução:</b></p>
+  <pre>sudo npm install -g @periskope/whatsapp-mcp</pre>
+  <p>Vai pedir sua senha do Mac. Aceita.</p>
+
+  <div class="divider"></div>
+
+  <h3>🟡 Claude Desktop não vê o MCP do Periskope</h3>
+  <ol>
+    <li>Confirma que salvou o arquivo <code class="inline">claude_desktop_config.json</code> com JSON válido (use um JSON validator online se na dúvida)</li>
+    <li>Saiu do Claude com <code class="inline">Cmd+Q</code> (não só fechou janela)</li>
+    <li>Reabriu o Claude Desktop</li>
+    <li>Se ainda não aparecer: olha o log do Claude em <code class="inline">~/Library/Logs/Claude/</code></li>
+  </ol>
+</section>
+
+<!-- Footer -->
+<section style="background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%); color: white; text-align: center;">
+  <h2 style="color: white; justify-content: center;">🚀 Pronto pra disparar?</h2>
+  <p style="opacity: 0.95;">Lembra: <b>sempre validar primeiro com 3-5 leads</b> antes de subir volume. E quando o WhatsApp pedir pra parar, <b>para mesmo</b> — vale mais a saúde do número que +20 disparos.</p>
+  <p style="margin-top: 16px; font-size: 0.9rem; opacity: 0.85;">Dúvidas? Chama no canal <code class="inline" style="background: rgba(255,255,255,0.2); color: white;">#bizdev-cloudhumans</code> no Slack.</p>
+</section>
+
+</div>
+
+<footer>
+  <p>Guia preparado por Cloud Humans · Maio 2026 · Baseado em operação real (04-05/05) com 53 leads</p>
+</footer>
+
+</body>
+</html>
